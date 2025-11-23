@@ -9,6 +9,7 @@ import { Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/hooks/use-cart"
 import { useToast } from "@/components/ui/use-toast"
+import { MediaLightbox } from "@/components/media-lightbox"
 
 export type ProductCardProps = {
   id: string
@@ -54,6 +55,7 @@ export function ProductCard({
     []
   )
   const [addedFlash, setAddedFlash] = useState(false)
+  const [showLightbox, setShowLightbox] = useState(false)
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -109,8 +111,12 @@ export function ProductCard({
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.4 }}
     >
-      <div className="relative h-56 w-full overflow-hidden">
-        <Image src={image} alt={name} fill className="object-cover" sizes="(max-width:768px) 100vw, 360px" unoptimized />
+      <button
+        type="button"
+        className="group relative h-56 w-full overflow-hidden text-left"
+        onClick={() => setShowLightbox(true)}
+      >
+        <Image src={image} alt={name} fill className="object-cover transition duration-500 group-hover:scale-105" sizes="(max-width:768px) 100vw, 360px" unoptimized />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
         <div className="absolute left-5 right-5 top-5 flex items-center justify-between text-[0.6rem] uppercase tracking-[0.35em] text-white">
           <span>{category}</span>
@@ -120,7 +126,11 @@ export function ProductCard({
             </span>
           )}
         </div>
-      </div>
+        <motion.span
+          className="pointer-events-none absolute inset-0 opacity-0"
+          whileHover={{ opacity: 1, background: "radial-gradient(circle at 50% 50%, rgba(159,247,239,0.28), rgba(0,0,0,0.35))" }}
+        />
+      </button>
 
       <div className="flex flex-1 flex-col gap-4 p-6">
         <div className="space-y-2">
@@ -257,6 +267,8 @@ export function ProductCard({
           </div>,
           document.body
         )}
+
+      <MediaLightbox open={showLightbox} src={image} alt={name} onClose={() => setShowLightbox(false)} />
     </motion.article>
   )
 }

@@ -52,7 +52,7 @@ export function Header() {
             <motion.img
               src="/logo.png"
               alt="La Tulipe Turquoise logo"
-              className="h-10 w-auto object-contain sm:h-12"
+              className="h-10 w-auto origin-left scale-[1.25] object-contain sm:h-12 sm:scale-[1.35] lg:scale-[1.42]"
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}

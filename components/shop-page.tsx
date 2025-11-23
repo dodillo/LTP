@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import type React from "react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
@@ -9,6 +9,7 @@ import { useMotion } from "@/components/motion-provider"
 import { useCart } from "@/hooks/use-cart"
 import type { CollectionRecord } from "@/lib/collections"
 import { PageTransition } from "@/components/page-transition"
+import { MediaLightbox } from "@/components/media-lightbox"
 
 type ShopProps = {
   heroKicker?: string
@@ -135,6 +136,7 @@ function CuratedSection({ collections }: { collections: ShopProps["collections"]
     Array<{ id: number; startX: number; startY: number; endX: number; endY: number }>
   >([])
   const [portalReady, setPortalReady] = useState(false)
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
   const { prefersReducedMotion } = useMotion()
 
   useEffect(() => {
@@ -190,25 +192,41 @@ function CuratedSection({ collections }: { collections: ShopProps["collections"]
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: index * 0.05 }}
             >
-              <div className="relative h-52 overflow-hidden">
-                <Image
-                  src={collection.banner_image_url ?? "/luxury-flower-bouquet-arrangement.jpg"}
-                  alt={collection.name}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width:768px) 100vw, 360px"
-                  unoptimized
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <span className="absolute left-4 top-4 rounded-full border border-white/30 bg-[rgba(0,186,182,0.25)] px-3 py-1 text-xs uppercase tracking-[0.35em] text-white">
-                  Pack
-                </span>
-                {collection.price_from ? (
-                  <span className="absolute bottom-4 left-4 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs text-white">
-                    Dès {collection.price_from} MAD
-                  </span>
-                ) : null}
-              </div>
+              
+<button
+type="button"
+className="group relative h-52 w-full overflow-hidden text-left"
+onClick={() =>
+  setLightbox({
+    src: collection.banner_image_url ?? "/luxury-flower-bouquet-arrangement.jpg",
+    alt: collection.name,
+  })
+}
+>
+  <img
+    src={collection.banner_image_url ?? "/luxury-flower-bouquet-arrangement.jpg"}
+    alt={collection.name}
+    className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+    loading="lazy"
+  />
+  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+  <span className="absolute left-4 top-4 rounded-full border border-white/30 bg-[rgba(0,186,182,0.25)] px-3 py-1 text-xs uppercase tracking-[0.35em] text-white">
+    Pack
+  </span>
+  {collection.price_from ? (
+    <span className="absolute bottom-4 left-4 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs text-white">
+      D?s {collection.price_from} MAD
+    </span>
+  ) : null}
+  <motion.span
+    className="pointer-events-none absolute inset-0 opacity-0"
+    whileHover={
+      prefersReducedMotion
+        ? undefined
+        : { opacity: 1, background: "radial-gradient(circle at 50% 50%, rgba(159,247,239,0.28), rgba(0,0,0,0.4))" }
+    }
+  />
+</button>
 
               <div className="flex flex-1 flex-col gap-4 p-6">
                 <div className="space-y-2">
@@ -286,6 +304,8 @@ function CuratedSection({ collections }: { collections: ShopProps["collections"]
           </div>,
           document.body
         )}
+
+      <MediaLightbox open={Boolean(lightbox)} src={lightbox?.src || ""} alt={lightbox?.alt || ""} onClose={() => setLightbox(null)} />
     </section>
   )
 }

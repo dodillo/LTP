@@ -46,7 +46,7 @@ export async function listCollections({ featured }: { featured?: boolean } = {})
     name: item.name,
     description: item.description ?? "",
     price_from: item.price_from ?? 0,
-    banner_image_url: item.banner_image_url ?? "/luxury-flower-bouquet-arrangement.jpg",
+    banner_image_url: item.banner_image_url && item.banner_image_url.trim() ? item.banner_image_url : "/luxury-flower-bouquet-arrangement.jpg",
     highlights: item.highlights ?? [],
     featured: item.featured ?? false,
     tags: item.tags ?? [],

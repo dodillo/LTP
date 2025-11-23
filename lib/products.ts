@@ -41,9 +41,7 @@ export async function listProducts() {
     id: item.id,
     slug: item.slug ?? item.id,
     name: item.name,
-    description:
-      item.description ??
-      "Palette turquoise, hydratation 72h et capsule parfum livrees par notre conciergerie Kenitra et Rabat.",
+    description: item.description ?? "",
     price: item.price,
     currency: item.currency ?? "MAD",
     category: item.category ?? "Bouquets",

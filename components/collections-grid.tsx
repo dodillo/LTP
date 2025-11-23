@@ -2,13 +2,16 @@
 
 import Link from "next/link"
 import { motion } from "framer-motion"
+import { useState } from "react"
 import { useMotion } from "@/components/motion-provider"
+import { MediaLightbox } from "@/components/media-lightbox"
 import { listCollections } from "@/lib/collections"
 
 export type CollectionClient = Awaited<ReturnType<typeof listCollections>>[number]
 
 export function CollectionsGrid({ collections }: { collections: CollectionClient[] }) {
   const { prefersReducedMotion } = useMotion()
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
 
   return (
     <motion.section
@@ -48,21 +51,38 @@ export function CollectionsGrid({ collections }: { collections: CollectionClient
         {collections.map((collection, index) => (
           <motion.article
             key={collection.slug || collection.id}
-            className="group overflow-hidden rounded-[28px] border border-white/15 bg-[var(--brand-turquoise-smoke)]/65 shadow-[0_20px_60px_rgba(5,25,21,0.14)]"
+            className="group overflow-hidden rounded-[28px] border border-white/15 bg-[var(--brand-turquoise-smoke)]/65 shadow-[0_20px_60px_rgba(5,25,21,0.14)] cursor-zoom-in"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             whileHover={prefersReducedMotion ? undefined : { y: -10, scale: 1.01 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.45, delay: index * 0.05 }}
+            onClick={() =>
+              setLightbox({
+                src: collection.banner_image_url ?? "/luxury-flower-bouquet-arrangement.jpg",
+                alt: collection.name,
+              })
+            }
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault()
+                setLightbox({
+                  src: collection.banner_image_url ?? "/luxury-flower-bouquet-arrangement.jpg",
+                  alt: collection.name,
+                })
+              }
+            }}
           >
-            <div
-              className="relative h-48 w-full overflow-hidden"
-              style={{
-                backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.6)), url(${collection.banner_image_url ?? "/luxury-flower-bouquet-arrangement.jpg"})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
-            >
+            <div className="group relative h-48 w-full overflow-hidden text-left">
+              <img
+                src={collection.banner_image_url ?? "/luxury-flower-bouquet-arrangement.jpg"}
+                alt={collection.name}
+                className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
               <div className="absolute left-4 top-4 flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.32em] text-white">
                 <span>{collection.featured ? "Signature" : "Capsule"}</span>
                 {collection.tags.slice(0, 1).map((tag) => (
@@ -76,6 +96,14 @@ export function CollectionsGrid({ collections }: { collections: CollectionClient
                   Dès {collection.price_from} MAD
                 </div>
               ) : null}
+              <motion.span
+                className="pointer-events-none absolute inset-0 opacity-0"
+                whileHover={
+                  prefersReducedMotion
+                    ? undefined
+                    : { opacity: 1, background: "radial-gradient(circle at 50% 50%, rgba(159,247,239,0.28), rgba(0,0,0,0.4))" }
+                }
+              />
             </div>
             <div className="space-y-3 p-6">
               <h3 className="text-xl font-semibold text-foreground">{collection.name}</h3>
@@ -98,6 +126,8 @@ export function CollectionsGrid({ collections }: { collections: CollectionClient
           </motion.article>
         ))}
       </div>
+
+      <MediaLightbox open={Boolean(lightbox)} src={lightbox?.src || ""} alt={lightbox?.alt || ""} onClose={() => setLightbox(null)} />
     </motion.section>
   )
 }
