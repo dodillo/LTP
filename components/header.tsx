@@ -42,7 +42,7 @@ export function Header() {
       <div className="hidden border-b border-white/10 bg-gradient-to-r from-[var(--brand-turquoise)]/18 via-background/70 to-[var(--brand-turquoise)]/12 py-2 text-xs uppercase tracking-[0.3em] text-muted-foreground shadow-[0_12px_32px_rgba(0,186,182,0.12)] backdrop-blur md:block">
         <div className="container mx-auto flex items-center justify-between px-4">
           <span className="hidden sm:inline text-foreground/80">Kenitra • Rabat • Livraison jour-meme</span>
-          <span className="text-foreground/80">Concierge: +212 6 12 34 56 78</span>
+          <span className="text-foreground/80">Concierge: +212 661-347746</span>
         </div>
       </div>
 
